@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bending Design | Steel Design App</title>
+
+    <link rel="stylesheet" href="../../css/styles.css">
+
+    <style>
+        /* --- PANEL STYLING --- */
+        .panel { 
+            background: rgba(15, 23, 42, 0.6); 
+            border: 1px solid rgba(255, 255, 255, 0.1); 
+            border-radius: 12px; 
+            padding: 2rem; 
+            margin-bottom: 2rem; 
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); 
+            backdrop-filter: blur(10px); 
+        }
+
+        .panel h2 { 
+            color: #60a5fa; 
+            font-size: 1.2rem; 
+            margin-bottom: 1.5rem; 
+            border-bottom: 1px solid rgba(96, 165, 250, 0.2); 
+            padding-bottom: 0.5rem; 
+        }
+
+        .input-grid { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); 
+            gap: 1.5rem; 
+        }
+
+        .form-group { display: flex; flex-direction: column; gap: 0.5rem; }
+        
+        label { 
+            font-size: 0.85rem; 
+            color: #94a3b8; 
+            font-weight: 600; 
+            text-transform: uppercase;
+        }
+
+        select, input { 
+            background: rgba(0, 0, 0, 0.5); 
+            border: 1px solid rgba(255, 255, 255, 0.2); 
+            color: #fff; 
+            padding: 0.75rem; 
+            border-radius: 6px; 
+            font-size: 1rem; 
+            outline: none; 
+            transition: 0.3s; 
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        select:focus, input:focus { 
+            border-color: #60a5fa; 
+            box-shadow: 0 0 8px rgba(96, 165, 250, 0.3); 
+        }
+
+        /* --- GEOMETRY LAYOUT --- */
+        .geometry-layout { 
+            display: grid; 
+            grid-template-columns: 1fr 450px; 
+            gap: 2rem; 
+            background: rgba(255, 255, 255, 0.02); 
+            border-radius: 12px; 
+            border: 1px solid rgba(255, 255, 255, 0.05); 
+            padding: 1.5rem; 
+        }
+
+        .geo-inputs-wrapper { display: flex; flex-direction: column; gap: 1.5rem; }
+
+        .canvas-container { 
+            background: #0f172a; 
+            border-radius: 12px; 
+            border: 1px solid #334155; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            padding: 1rem; 
+            position: relative; 
+            min-height: 400px;
+        }
+        
+        canvas { max-width: 100%; height: auto; display: block; }
+
+        /* --- SYMMETRICAL ACTION BUTTONS --- */
+        .action-button-container {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            justify-content: flex-start;
+        }
+
+        .btn, .btn-outline { 
+            height: 38px;
+            min-width: 180px; /* Symmetrical Width */
+            padding: 0 1.2rem;
+            border-radius: 6px; 
+            cursor: pointer; 
+            font-weight: bold; 
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: 0.3s;
+            box-sizing: border-box;
+        }
+
+        .btn { 
+            background: #60a5fa; 
+            color: #0f172a; 
+            border: 1px solid #60a5fa; 
+        }
+        .btn:hover { background: #3b82f6; border-color: #3b82f6; }
+
+        .btn-outline { 
+            background: transparent; 
+            color: #60a5fa; 
+            border: 1px solid #60a5fa; 
+        }
+        .btn-outline:hover { background: rgba(96, 165, 250, 0.1); }
+
+        /* Mini Buttons for Lists */
+        .btn-mini-add { 
+            background: transparent; color: #60a5fa; border: 1px solid #60a5fa; 
+            width: 32px; height: 32px; border-radius: 4px; cursor: pointer; 
+            display: flex; align-items: center; justify-content: center; 
+            flex-shrink: 0; transition: 0.3s; font-size: 1.2rem; padding: 0;
+        }
+        .btn-mini-add:hover { background: rgba(96, 165, 250, 0.1); }
+
+        .btn-remove { 
+            background: transparent; color: #ef4444; border: 1px solid #ef4444; 
+            width: 32px; height: 32px; border-radius: 4px; cursor: pointer; 
+            display: flex; align-items: center; justify-content: center; 
+            flex-shrink: 0; transition: 0.3s; font-size: 1rem; padding: 0;
+        }
+        .btn-remove:hover { background: rgba(239, 68, 68, 0.1); }
+
+        .list-item { 
+            display: grid; grid-template-columns: 1fr auto; gap: 1rem;
+            align-items: center; background: rgba(0, 0, 0, 0.3); padding: 0.6rem; 
+            border-radius: 8px; margin-top: 0.5rem; border: 1px solid rgba(255, 255, 255, 0.05);
+            font-size: 0.85rem; color: #cbd5e1;
+        }
+
+        .results-grid { 
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); 
+            gap: 1.5rem; margin-top: 1.5rem; 
+        }
+
+        @media (max-width: 900px) {
+            .geometry-layout { grid-template-columns: 1fr; }
+            .btn, .btn-outline { min-width: 150px; flex: 1; }
+        }
+
+        @media print {
+            .home-redirect, .btn, .btn-outline, .btn-remove, .btn-mini-add, .panel:not(#results-container), .app-header { display: none !important; }
+            #results-container { display: block !important; border: none; background: transparent; padding: 0; }
+        }
+    </style>
+</head>
+
+<body>
+    <a href="../../index.html" class="home-redirect">HOME</a>
+
+    <div class="dashboard-container">
+        <header class="app-header">
+            <h1>BENDING DESIGN</h1>
+            
+        </header>
+
+        <div class="panel">
+            <h3>1. Global Parameters</h3>
+            <div class="input-grid">
+                <div class="form-group">
+                    <label>Design Method</label>
+                    <select id="design-method">
+                        <option value="LRFD">LRFD</option>
+                        <option value="ASD">ASD</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Steel Grade (Fy)</label>
+                    <select id="steel-grade"></select> 
+                </div>
+                <div class="form-group">
+                    <label>Span (ft)</label>
+                    <input type="number" id="span-length" value="20" step="0.5">
+                </div>
+
+                
+                <div class="form-group">
+                    
+                
+                
+                </div>
+            </div>
+        </div>
+
+        <div class="panel">
+            <h3>2. Beam Geometry & Load Visualization</h3>
+            <div class="geometry-layout">
+                <div class="geo-inputs-wrapper">
+                    
+                    <div style="background: rgba(0,0,0,0.2); padding: 1rem; border-radius: 8px; border: 1px solid rgba(255,255,255,0.05);">
+                        <h3 style="font-size: 0.8rem; color: #60a5fa; margin-bottom: 0.75rem; text-transform: uppercase;">Manage Supports</h3>
+                        <div style="display: flex; gap: 0.5rem; align-items: flex-end;">
+                            <div class="form-group" style="flex: 2;">
+                                <label>Type</label>
+                                <select id="sup-type">
+                                    <option value="pin">Pin</option>
+                                    <option value="roller">Roller</option>
+                                    <option value="fixed">Fixed</option>
+                                </select>
+                            </div>
+                            <div class="form-group" style="flex: 1.5;">
+                                <label>Loc (x)</label>
+                                <input type="number" id="sup-x" value="0" step="0.5">
+                            </div>
+                            <button class="btn-mini-add" id="btn-add-sup" title="Add Support">+</button>
+                        </div>
+                        <div id="support-list"></div>
+                    </div>
+
+                    <div style="background: rgba(0,0,0,0.2); padding: 1rem; border-radius: 8px; border: 1px solid rgba(255,255,255,0.05);">
+                        <h3 style="font-size: 0.8rem; color: #60a5fa; margin-bottom: 0.75rem; text-transform: uppercase;">Applied Loads</h3>
+                        <div class="input-grid" style="grid-template-columns: 1.5fr 1fr; gap: 0.5rem; margin-bottom: 0.5rem;">
+                            <div class="form-group">
+                                <label>Load Type</label>
+                                <select id="load-type">
+                                    <option value="point">Point Load</option>
+                                    <option value="udl">Uniform (UDL)</option>
+                                    <option value="triangular">Triangular</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Start x (ft)</label>
+                                <input type="number" id="load-x1" value="10" step="0.5">
+                            </div>
+                        </div>
+                        <div id="load-end-row" style="display: none; margin-bottom: 0.5rem;">
+                            <div class="form-group">
+                                <label>End x (ft)</label>
+                                <input type="number" id="load-x2" value="20" step="0.5">
+                            </div>
+                        </div>
+                        <div style="display: flex; gap: 0.5rem; align-items: flex-end;">
+                            <div class="form-group" style="flex: 1;">
+                                <label>DL (kips)</label>
+                                <input type="number" id="load-dl" value="5">
+                            </div>
+                            <div class="form-group" style="flex: 1;">
+                                <label>LL (kips)</label>
+                                <input type="number" id="load-ll" value="10">
+                            </div>
+                            <button class="btn-mini-add" id="btn-add-load" title="Add Load">+</button>
+                        </div>
+                        <div id="load-list"></div>
+                    </div>
+                </div>
+
+                <div class="canvas-container" id="canvas-container">
+                    <h3 style="position: absolute; top: 10px; left: 15px; font-size: 0.7rem; color: #60a5fa; text-transform: uppercase; letter-spacing: 1px;">Live Load Diagram</h3>
+                    <canvas id="beamCanvas"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="action-button-container">
+            <button class="btn" id="btn-execute">Execute Design</button>
+            <button class="btn btn-outline" onclick="window.print()">🖨 Print Report</button>
+        </div>
+
+        <div class="panel" id="results-container" style="display:none;">
+            <h3>3. Optimal Design Solutions</h3>
+            <div id="results-grid" class="results-grid"></div>
+        </div>
+    </div>
+
+    <script src="../../js/calculations/design/bending-design.js"></script>
+    <script>
+        document.getElementById('load-type').addEventListener('change', function() {
+            const endRow = document.getElementById('load-end-row');
+            endRow.style.display = (this.value === 'udl' || this.value === 'triangular') ? 'block' : 'none';
+        });
+    </script>
+</body>
+
+</html>

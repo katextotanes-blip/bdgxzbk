@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Steel Design | Axial Tension</title>
+    <!-- Connecting the global styles -->
+    <link rel="stylesheet" href="../../css/styles.css">
+</head>
+<body>
+    <!-- Navigation back to main dashboard -->
+    <a href="../../index.html" class="home-redirect">HOME</a>
+
+    <main class="analysis-container">
+        <header class="page-title">
+            <h1>Axial Tension Member Design</h1>
+            
+        </header>
+
+        <section class="steps-wrapper">
+            <!-- COLUMN 1: LOADS & PHILOSOPHY -->
+            <div class="step-column">
+                <div class="input-section">
+                    <h3>1. Loads & Method</h3>
+                    <div class="control-group">
+                        <label for="designMethod">Design Method</label>
+                        <select id="designMethod">
+                            <option value="LRFD">LRFD (1.2D + 1.6L)</option>
+                            <option value="ASD">ASD (D + L)</option>
+                        </select>
+                    </div>
+                    <div class="inner-controls">
+                        <div class="control-group">
+                            <label for="deadLoad">Dead (kips)</label>
+                            <input type="number" id="deadLoad" value="15" step="0.1">
+                        </div>
+                        <div class="control-group">
+                            <label for="liveLoad">Live (kips)</label>
+                            <input type="number" id="liveLoad" value="40" step="0.1">
+                        </div>
+                    </div>
+                    <div class="control-group">
+                        <label for="memberLength">Length (ft)</label>
+                        <input type="number" id="memberLength" value="15" step="0.5">
+                    </div>
+                </div>
+            </div>
+
+            <!-- COLUMN 2: MATERIAL & SHAPE SELECTION -->
+            <div class="step-column">
+                <div class="input-section">
+                    <h3>2. Selection Criteria</h3>
+                    <div class="control-group">
+                        <label for="shapeGroup">Shape Group</label>
+                        <select id="shapeGroup">
+                            <option value="W">W (Wide Flange)</option>
+                            <option value="C">C (Channel)</option>
+                            <option value="L" selected>L (Single Angle)</option>
+                            <option value="2L">2L (Double Angle)</option>
+                            <option value="HSS_Rect">HSS Rectangular</option>
+                            <option value="HSS_Round">HSS Round</option>
+                            <option value="PIPE">Pipe</option>
+                        </select>
+                    </div>
+                    <div class="control-group">
+                        <label for="steelGrade">Steel Grade</label>
+                        <select id="steelGrade">
+                            <!-- Format: Fy,Fu -->
+                            <option value="36,58">A36 (36/58)</option>
+                            <option value="50,65" selected>A992 (50/65)</option>
+                            <option value="46,58">A500 Gr. B (46/58)</option>
+                            <option value="50,62">A500 Gr. C (50/62)</option>
+                            <option value="50,70">A501 Gr. B (50/70)</option>
+                            <option value="50,60">A1065 Gr. 50 (50/60)</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- COLUMN 3: CONNECTION & SHEAR LAG -->
+            <div class="step-column">
+                <div class="input-section">
+                    <h3>3. Connection Detail</h3>
+                    <div class="inner-controls">
+                        <div class="control-group">
+                            <label for="uValue">U Factor</label>
+                            <input type="number" id="uValue" value="0.85" step="0.01" min="0" max="1">
+                        </div>
+                        <div class="control-group">
+                            <label for="boltDiam">Bolt Ø (in)</label>
+                            <input type="number" id="boltDiam" value="0.75" step="0.125">
+                        </div>
+                        <div class="control-group">
+                            <label for="holeType">Hole Inc. (in)</label>
+                            <input type="number" id="holeType" value="0.125" step="0.0625">
+                        </div>
+                        <div class="control-group">
+                            <label for="boltRows">Holes in X-Sec</label>
+                            <input type="number" id="boltRows" value="2" min="0">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- EXECUTION BUTTON -->
+        <div class="action-area">
+            <button id="calcBtn" class="primary-btn">Find Lightest Safe Section</button>
+        </div>
+
+        <!-- RESULTS DISPLAY PANEL -->
+        <section class="results-panel">
+            <header class="results-header">
+                <h4>DESIGN SUMMARY</h4>
+            </header>
+            <!-- The JS will inject the results grid here -->
+            <div id="output" class="output-display">
+                <p style="text-align: center; color: #888;">Enter design parameters and click calculate to search the AISC database.</p>
+            </div>
+            
+            <div style="text-align: center; margin-top: 20px;">
+                <button id="printBtn" class="primary-btn secondary-style" style="display:none;" onclick="window.print()">Print Design Report</button>
+            </div>
+        </section>
+    </main>
+
+    <!-- Essential Scripts -->
+    <!-- PapaParse can be added here if you prefer it over the manual split() used in your guide -->
+    <script src="../../js/calculations/design/axial-tension-design.js"></script>
+</body>
+</html>

@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Axial Compression Analysis | Steel Design App</title>
+
+    <link rel="stylesheet" href="../../css/styles.css">
+
+    <style>
+        .panel { background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 12px; padding: 2rem; margin-bottom: 2rem; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); backdrop-filter: blur(10px); }
+        .panel h2 { color: #60a5fa; font-size: 1.2rem; margin-bottom: 1.5rem; border-bottom: 1px solid rgba(96, 165, 250, 0.2); padding-bottom: 0.5rem; }
+        .input-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem; }
+        .form-group { display: flex; flex-direction: column; gap: 0.5rem; }
+        label { font-size: 0.85rem; color: #94a3b8; font-weight: 600; }
+        select, input { background: rgba(0, 0, 0, 0.5); border: 1px solid rgba(255, 255, 255, 0.2); color: #fff; padding: 0.75rem; border-radius: 6px; font-size: 1rem; outline: none; transition: 0.3s; }
+        select:focus, input:focus { border-color: #60a5fa; box-shadow: 0 0 8px rgba(96, 165, 250, 0.3); }
+
+        .geometry-layout { display: grid; grid-template-columns: 1fr 380px; gap: 2rem; background: rgba(255, 255, 255, 0.02); border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.05); padding: 1.5rem; }
+        .geo-inputs-wrapper { display: flex; flex-direction: column; gap: 1.5rem; }
+        .base-settings { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; padding-bottom: 1.5rem; border-bottom: 1px dashed rgba(255, 255, 255, 0.1); }
+        .bracing-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; }
+        .bracing-header h3 { font-size: 1rem; color: #00e5ff; }
+        .brace-row { display: grid; grid-template-columns: 1fr 1.5fr 1.5fr auto; gap: 0.5rem; align-items: center; background: rgba(0, 0, 0, 0.3); padding: 0.75rem; border-radius: 8px; margin-bottom: 0.75rem; border: 1px solid rgba(255, 255, 255, 0.05); }
+        .brace-row label { display: none; }
+
+        .canvas-container { background: #0f172a; border-radius: 12px; border: 1px solid #334155; display: flex; justify-content: center; align-items: center; padding: 1rem; position: relative; }
+        canvas { max-width: 100%; height: auto; }
+
+        .btn { background: #60a5fa; color: #0f172a; border: none; padding: 0.75rem 1.5rem; font-weight: bold; border-radius: 6px; cursor: pointer; transition: 0.3s; }
+        .btn:hover { background: #3b82f6; }
+        .btn-outline { background: transparent; color: #60a5fa; border: 1px solid #60a5fa; padding: 0.5rem 1rem; }
+        .btn-outline:hover { background: rgba(96, 165, 250, 0.1); }
+        .btn-remove { background: transparent; color: #ef4444; border: 1px solid #ef4444; padding: 0.5rem 0.75rem; border-radius: 6px; cursor: pointer; transition: 0.3s; }
+        .btn-remove:hover { background: rgba(239, 68, 68, 0.1); }
+        .error-box { color: #ef4444; background: rgba(239, 68, 68, 0.1); padding: 0.75rem; border-radius: 6px; border: 1px solid rgba(239, 68, 68, 0.3); margin-bottom: 1rem; }
+        .warning-box { color: #f59e0b; background: rgba(245, 158, 11, 0.1); padding: 0.75rem; border-radius: 6px; border: 1px solid rgba(245, 158, 11, 0.3); margin-bottom: 1rem; display: none; }
+
+        .props-container { margin-top: 1.5rem; padding: 1rem; background: rgba(0, 0, 0, 0.3); border-radius: 6px; border: 1px solid rgba(255, 255, 255, 0.1); display: flex; flex-wrap: wrap; gap: 1.5rem; color: #cbd5e1; font-size: 0.9rem; transition: 0.3s opacity; }
+        .prop-item span { color: #60a5fa; font-weight: bold; margin-left: 0.5rem; }
+
+        .results-box { background: transparent; padding: 0; color: #f8fafc; }
+        .report-header { text-align: center; margin-bottom: 2.5rem; border-bottom: 2px solid #334155; padding-bottom: 1.5rem; }
+        .report-header h3 { font-size: 1.8rem; letter-spacing: 2px; margin-bottom: 0.5rem; color: #ffffff; text-transform: uppercase; }
+        .report-date { color: #94a3b8; font-size: 0.95rem; }
+        .report-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: start; margin-bottom: 2rem; }
+        h4.table-title { margin-bottom: 0.5rem; font-size: 1.05rem; color: #60a5fa; text-transform: uppercase; letter-spacing: 1px; }
+        .report-table { width: 100%; border-collapse: collapse; margin-bottom: 1.5rem; }
+        .report-table th, .report-table td { padding: 0.75rem 0.5rem; border-bottom: 1px solid #334155; text-align: left; font-size: 0.95rem; }
+        .report-table tr:last-child th, .report-table tr:last-child td { border-bottom: none; }
+        .report-table th { color: #94a3b8; font-weight: normal; width: 55%; }
+        .report-table td { font-weight: 600; color: #e2e8f0; width: 45%; }
+        .multi-col th { width: auto; font-weight: 600; color: #cbd5e1; }
+        .multi-col td { width: auto; font-weight: normal; }
+        .capacity-table th { text-align: center; padding-bottom: 0.5rem; width: 50%; }
+        .capacity-table td { border-bottom: none; }
+        .capacity-val { text-align: center; font-size: 1.6rem !important; font-weight: 800 !important; color: #60a5fa !important; padding-top: 0.5rem; }
+
+        @media print {
+            @page { size: letter portrait; margin: 0.25in 0.35in 0.3in 0.35in; }
+            html, body { margin: 0; padding: 0; font-family: "Times New Roman", serif; font-size: 10pt; line-height: 1.2; color: #000; }
+            .home-redirect, .btn, .btn-outline, .btn-remove, .panel:not(#resultsPanel), .app-header { display: none !important; }
+            #resultsPanel { display: block !important; padding: 0; margin: 0; border: none; box-shadow: none; background: transparent; }
+            .results-box { padding: 0; margin: 0; }
+            .report-header { text-align: center; margin-bottom: 0.6rem; padding-bottom: 0.3rem; border-bottom: 1px solid #000; }
+            .report-header h3 { font-size: 14pt; font-weight: bold; margin: 0; letter-spacing: 1px; }
+            .report-date { font-size: 8pt; color: #333; margin-top: 2px; }
+            .report-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; align-items: start; }
+            h4.table-title { font-size: 9pt; font-weight: bold; margin-bottom: 0.2rem; border-bottom: 1px solid #000; padding-bottom: 2px; color: #000; }
+            .report-table { width: 100%; border-collapse: collapse; margin-bottom: 0.6rem; page-break-inside: avoid; }
+            .report-table th, .report-table td { font-size: 9pt; padding: 2px 2px; border-bottom: 1px solid #ccc; color: #000; }
+            .report-table th { text-align: left; width: 60%; font-weight: bold; }
+            .report-table td { text-align: right; width: 40%; }
+            .multi-col th, .multi-col td { text-align: center; font-size: 8.5pt; padding: 2px; }
+            .capacity-table th { text-align: center; font-size: 9pt; }
+            .capacity-val { font-size: 12pt !important; font-weight: bold !important; text-align: center; padding-top: 2px; }
+            #reportContent, .report-grid, .report-table { page-break-inside: avoid; break-inside: avoid; }
+        }
+    </style>
+</head>
+
+<body>
+    <a href="../../index.html" class="home-redirect">HOME</a>
+
+    <div class="dashboard-container">
+        <header class="app-header">
+            <h1>AXIAL COMPRESSION ANALYSIS</h1>
+            
+        </header>
+
+        <div class="panel">
+            <h3>MATERIAL SECTION & PROPERTIES</h3>
+            <div class="input-grid">
+                <div class="form-group">
+                    <label>Steel Grade (ASTM)</label>
+                    <select id="steelGrade">
+                        <option value="" selected disabled>-Select Material-</option>
+                        <option value="36">A36 - Fy: 36 ksi</option>
+                        <option value="35">A53 Gr. B - Fy: 35 ksi</option>
+                        <option value="42">A500 Gr. B - Fy: 42 ksi</option>
+                        <option value="46">A500 Gr. B - Fy: 46 ksi</option>
+                        <option value="46">A500 Gr. C - Fy: 46 ksi</option>
+                        <option value="50">A500 Gr. C - Fy: 50 ksi</option>
+                        <option value="36">A501 Gr. A - Fy: 36 ksi</option>
+                        <option value="50">A501 Gr. B - Fy: 50 ksi</option>
+                        <option value="50">A529 Gr. 50 - Fy: 50 ksi</option>
+                        <option value="55">A529 Gr. 55 - Fy: 55 ksi</option>
+                        <option value="36">A709 - Fy: 36 ksi</option>
+                        <option value="36">A1043 - Fy: 36 ksi</option>
+                        <option value="50">A1043 - Fy: 50 ksi</option>
+                        <option value="50">A1085 Gr. A - Fy: 50 ksi</option>
+                        <option value="42">A572 Gr. 42 - Fy: 42 ksi</option>
+                        <option value="50">A572 Gr. 50 - Fy: 50 ksi</option>
+                        <option value="50">A992 - Fy: 50 ksi</option>
+                        <option value="55">A572 Gr. 55 - Fy: 55 ksi</option>
+                        <option value="60">A572 Gr. 60 - Fy: 60 ksi</option>
+                        <option value="65">A572 Gr. 65 - Fy: 65 ksi</option>
+                        <option value="50">A618 Gr. I - Fy: 50 ksi</option>
+                        <option value="50">A618 Gr. II - Fy: 50 ksi</option>
+                        <option value="50">A618 Gr. III - Fy: 50 ksi</option>
+                        <option value="50">A709 50 - Fy: 50 ksi</option>
+                        <option value="50">A709 50S - Fy: 50 ksi</option>
+                        <option value="50">A709 50W - Fy: 50 ksi</option>
+                        <option value="50">A913 - Fy: 50 ksi</option>
+                        <option value="60">A913 - Fy: 60 ksi</option>
+                        <option value="65">A913 - Fy: 65 ksi</option>
+                        <option value="70">A913 - Fy: 70 ksi</option>
+                        <option value="50">A1065 Gr. 50 - Fy: 50 ksi</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Select W-Shape</label>
+                    <select id="sectionFamily" onchange="populateShapes()">
+                        <option value="" selected disabled>-Select Shape-</option>
+                        <option value="W14">W14 Shapes</option>
+                        <option value="W12">W12 Shapes</option>
+                        <option value="W10">W10 Shapes</option>
+                        <option value="W8">W8 Shapes</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Specific Section</label>
+                    <select id="specificShape" onchange="displayProperties()">
+                        <option value="" selected disabled>-Select Section-</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="props-container" id="sectionPropertiesDisplay" style="display: none;">
+                </div>
+        </div>
+
+        <div class="panel">
+            <h3>COLUMN & BRACING DETAILS</h3>
+            <div class="geometry-layout">
+                <div class="geo-inputs-wrapper">
+                    <div class="base-settings">
+                        <div class="form-group">
+                            <label>Total Column Length (ft):</label>
+                            <input type="number" id="totalLength" value="30" step="0.5" oninput="updateVisuals()">
+                        </div>
+                        <div class="form-group">
+                            <label>Base Support (0 ft):</label>
+                            <select id="baseSupport" onchange="updateVisuals()">
+                                <option value="Fixed">Fixed</option>
+                                <option value="Pinned">Pinned</option>
+                            
+                            </select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="bracing-header">
+                            <h3>Intermediate & Top Bracing Points:</h3>
+                            <button class="btn btn-outline" onclick="addBracePoint()">+ Add Brace</button>
+                        </div>
+                        <p style="font-size: 0.75rem; color: #ffffff; margin-bottom: 1rem; font-style: italic;">* X-Axis (Strong) supports the flanges. Y-Axis (Weak) supports the web.</p>
+                        
+                        <div id="bracingContainer"></div>
+                    </div>
+                </div>
+
+                <div class="canvas-container">
+                    <div id="canvasWarning" style="display:none; position: absolute; top: 10px; background: rgba(239, 68, 68, 0.9); color: white; padding: 4px 8px; border-radius: 4px; font-size: 0.8rem; z-index: 10;">
+                        Invalid Brace Elevation!
+                    </div>
+                    <canvas id="colCanvas" width="350" height="480"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div style="display: flex; gap: 1rem; margin-bottom: 2rem;">
+            <button class="btn" id="analyzeBtn" onclick="analyzeCapacity()">Analyze Capacity</button>
+            <button class="btn btn-outline" id="printBtn" style="display:none;" onclick="printNativePDF()">🖨 Print / Save to PDF</button>
+        </div>
+
+        <div class="panel" id="resultsPanel" style="display:none;">
+            <div id="slendernessWarning" class="warning-box">
+                ⚠️ WARNING: This section contains slender elements (λ > λr) or exceeds the max global slenderness ratio (KL/r > 200). It is rejected for standard use based on specified parameters.
+            </div>
+
+            <div id="printableReport" class="results-box">
+                <div id="reportContent"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="../../js/calculations/analysis/axial-compression-analysis.js"></script>
+</body>
+</html>

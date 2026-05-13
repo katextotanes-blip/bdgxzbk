@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reference Manual | Steel Design App</title>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-pure: #000000;
+            --surface: #0a0a0a;
+            --border-primary: #333333;
+            --border-secondary: #1a1a1a;
+            --text-main: #e0e0e0;
+            --text-muted: #888888;
+            --accent: #ffffff;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            background-color: var(--bg-pure);
+            background-image: 
+                linear-gradient(to right, #0f0f0f 1px, transparent 1px),
+                linear-gradient(to bottom, #0f0f0f 1px, transparent 1px);
+            background-size: 40px 40px;
+            color: var(--text-main);
+            font-family: 'Inter', sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            padding: 80px 20px;
+        }
+
+        .back-nav {
+            width: 100%;
+            max-width: 1000px;
+            margin-bottom: 40px;
+        }
+
+        .back-btn {
+            text-decoration: none;
+            color: var(--text-main);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            padding: 8px 16px;
+            border: 1px solid var(--border-primary);
+            transition: all 0.2s ease;
+        }
+
+        .back-btn:hover {
+            background: var(--text-main);
+            color: var(--bg-pure);
+        }
+
+        .container {
+            max-width: 1000px;
+            width: 100%;
+            background: var(--surface);
+            border: 1px solid var(--border-primary);
+            padding: 60px;
+        }
+
+        header {
+            text-align: left;
+            border-bottom: 2px solid var(--accent);
+            padding-bottom: 20px;
+            margin-bottom: 40px;
+        }
+
+        h1 {
+            font-weight: 600;
+            font-size: 2.2rem;
+            letter-spacing: -0.5px;
+        }
+
+        .section-header {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            margin-bottom: 20px;
+            border-bottom: 1px solid var(--border-secondary);
+            padding-bottom: 10px;
+        }
+
+        .description {
+            font-size: 0.95rem;
+            color: var(--text-main);
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        /* --- PDF VIEWER & ACTION BAR --- */
+        .viewer-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #111;
+            padding: 10px 20px;
+            border: 1px solid var(--border-primary);
+            border-bottom: none;
+        }
+
+        .external-link {
+            text-decoration: none;
+            color: var(--accent);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: opacity 0.2s;
+        }
+
+        .external-link:hover {
+            opacity: 0.7;
+        }
+
+        .pdf-viewer-container {
+            width: 100%;
+            height: 750px; 
+            background: #000;
+            border: 1px solid var(--border-primary);
+            position: relative;
+        }
+
+        iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        .file-info-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #0a0a0a;
+            padding: 12px 20px;
+            border: 1px solid var(--border-primary);
+            border-top: none;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.65rem;
+            color: var(--text-muted);
+            margin-bottom: 30px;
+        }
+
+        .footer-note {
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border-secondary);
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-align: justify;
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="back-nav">
+        <a href="../index.html" class="back-btn">HOME</a>
+    </nav>
+
+    <div class="container">
+        <header>
+            <h1>Reference Guide</h1>
+        </header>
+
+        <section class="guide-content">
+            <h2 class="section-header">AISC Steel Construction Manual</h2>
+            <p class="description">
+                Use the embedded viewer below for quick reference, or use the "Pop-out" button to open the manual in a full browser tab.
+            </p>
+
+            <div class="viewer-controls">
+                <span style="font-family: 'JetBrains Mono'; font-size: 0.7rem; color: var(--text-muted);">IN-APP PREVIEW</span>
+                <a href="../pic reference/AISC-steel-construction-manual-15thed.pdf" target="_blank" class="external-link">
+                    Open in New Tab ↗
+                </a>
+            </div>
+
+            <div class="pdf-viewer-container">
+                <iframe src="../pic reference/AISC-steel-construction-manual-15thed.pdf#toolbar=1&navpanes=0">
+                    Your browser does not support inline PDFs.
+                </iframe>
+            </div>
+
+            <div class="file-info-bar">
+                <span>DOC_ID: AISC_15_REV_01</span>
+                <span>ENGINEERING REFERENCE MODE</span>
+            </div>
+        </section>
+
+        <footer class="footer-note">
+            <strong>DOCUMENT USAGE NOTICE:</strong> This documentation is provided for academic and verification purposes. 
+            Ensure that all values derived from this reference are applied in accordance with the NSCP 2015 
+            and AISC 360-16 structural codes. 
+        </footer>
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Axial Tension Design - Tension Rods | Steel Design App</title>
+    <link rel="stylesheet" href="../../css/styles.css">
+   
+    <style>
+        /* --- Modern Panel Layout Styles --- */
+        .panel { 
+            background: rgba(15, 23, 42, 0.6); 
+            border: 1px solid rgba(255, 255, 255, 0.1); 
+            border-radius: 12px; 
+            padding: 2rem; 
+            margin-bottom: 2rem; 
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); 
+            backdrop-filter: blur(10px); 
+        }
+        .panel h3 { 
+            color: #ffffff; 
+            font-size: 1.2rem; 
+            margin-bottom: 1.5rem; 
+            border-bottom: 1px solid rgba(96, 165, 250, 0.2); 
+            padding-bottom: 0.5rem; 
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .input-grid { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); 
+            gap: 1.5rem; 
+        }
+        .form-group { 
+            display: flex; 
+            flex-direction: column; 
+            gap: 0.5rem; 
+        }
+        label { 
+            font-size: 0.85rem; 
+            color: #94a3b8; 
+            font-weight: 600; 
+        }
+        select, input { 
+            background: rgba(0, 0, 0, 0.5); 
+            border: 1px solid rgba(255, 255, 255, 0.2); 
+            color: #fff; 
+            padding: 0.75rem; 
+            border-radius: 6px; 
+            font-size: 1rem; 
+            outline: none; 
+            transition: 0.3s; 
+            font-family: 'Inter', sans-serif;
+        }
+        select:focus, input:focus { 
+            border-color: #60a5fa; 
+            box-shadow: 0 0 8px rgba(96, 165, 250, 0.3); 
+        }
+
+        /* --- Action Buttons --- */
+        .btn-group {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        .btn-primary { 
+            background: #60a5fa; 
+            color: #0f172a; 
+            border: none; 
+            padding: 0.75rem 1.5rem; 
+            font-weight: bold; 
+            border-radius: 6px; 
+            cursor: pointer; 
+            transition: 0.3s;
+            font-size: 1rem;
+        }
+        .btn-primary:hover { background: #3b82f6; }
+        
+        .btn-outline { 
+            background: transparent; 
+            color: #60a5fa; 
+            border: 1px solid #60a5fa; 
+            padding: 0.75rem 1.5rem; 
+            font-weight: bold;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .btn-outline:hover { background: rgba(96, 165, 250, 0.1); }
+
+        /* --- Results & Screen Report --- */
+        .results-box { background: transparent; padding: 0; color: #f8fafc; }
+        .report-header { text-align: center; margin-bottom: 2.5rem; border-bottom: 2px solid #334155; padding-bottom: 1.5rem; }
+        .report-header h3 { font-size: 1.8rem; letter-spacing: 2px; margin-bottom: 0.5rem; color: #ffffff; text-transform: uppercase; }
+        .report-date { color: #94a3b8; font-size: 0.95rem; }
+        .report-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: start; margin-bottom: 2rem; }
+        h4.table-title { margin-bottom: 0.5rem; font-size: 1.05rem; color: #60a5fa; text-transform: uppercase; letter-spacing: 1px; }
+        .report-table { width: 100%; border-collapse: collapse; margin-bottom: 1.5rem; }
+        .report-table th, .report-table td { padding: 0.75rem 0.5rem; border-bottom: 1px solid #334155; text-align: left; font-size: 0.95rem; }
+        .report-table tr:last-child th, .report-table tr:last-child td { border-bottom: none; }
+        .report-table th { color: #94a3b8; font-weight: normal; width: 45%; }
+        .report-table td { font-weight: 600; color: #e2e8f0; width: 45%; }
+        
+        .eq-cell { text-align: center !important; font-size: 0.9rem !important; padding-top: 12px !important; font-family: "Times New Roman", serif !important; color: #94a3b8 !important; border-bottom: none !important; }
+        .capacity-val { text-align: center !important; font-size: 1.4rem !important; font-weight: 800 !important; color: #f8fafc !important; padding-top: 0.5rem; }
+        .capacity-val.final-cap, .capacity-val.exact-cap { color: #60a5fa !important; font-size: 1.2rem !important; }
+
+        /* --- Exact Print Styles --- */
+        @media print {
+            @page { size: letter portrait; margin: 0.25in 0.35in 0.3in 0.35in; }
+            html, body { margin: 0; padding: 0; font-family: "Times New Roman", serif; font-size: 10pt; line-height: 1.2; color: #000 !important; background: #fff !important; }
+            .home-redirect, .btn-primary, .btn-outline, .btn-group, .panel:not(#resultsPanel), .app-header { display: none !important; }
+            #resultsPanel { display: block !important; padding: 0; margin: 0; border: none; box-shadow: none; background: transparent !important; }
+            .results-box { padding: 0; margin: 0; max-width: 100% !important; }
+            .report-header { text-align: center; margin-bottom: 0.6rem; padding-bottom: 0.3rem; border-bottom: 1px solid #000; }
+            .report-header h3 { font-size: 14pt; font-weight: bold; margin: 0; letter-spacing: 1px; color: #000 !important; }
+            .report-date { font-size: 8pt; color: #333 !important; }
+            .report-table th, .report-table td { font-size: 12pt; border-bottom: 1px solid #ccc; color: #000 !important; }
+            .capacity-val { font-size: 16pt !important; color: #000 !important; }
+            #reportContent, .report-grid, .report-table { page-break-inside: avoid; break-inside: avoid; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="dashboard-container">
+        <a href="../../index.html" class="home-redirect">HOME</a>
+
+        <header class="app-header">
+            <h1>Tension Rod Design</h1>
+        </header>
+
+        <!-- Main Input Panel -->
+        <div class="panel">
+            <h3>Design Parameters & Loads</h3>
+            <div class="input-grid">
+                <div class="form-group">
+                    <label for="designMethod">Design Method</label>
+                    <select id="designMethod">
+                        <option value="" selected disabled>-Select Design Method-</option>
+                        <option value="LRFD">LRFD (Load and Resistance Factor Design)</option>
+                        <option value="ASD">ASD (Allowable Strength Design)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="steelGrade">Steel Type (ASTM Grades)</label>
+                    <select id="steelGrade">
+                        <option value="" selected disabled>-Select Material-</option>
+                        <option value="58">A36 - Fu: 58 ksi</option>
+                        <option value="60">A53 Gr. B - Fu: 60 ksi</option>
+                        <option value="58">A500 Gr. B - Fu: 58 ksi</option>
+                        <option value="62">A500 Gr. C - Fu: 62 ksi</option>
+                        <option value="58">A501 Gr. A - Fu: 58 ksi</option>
+                        <option value="70">A501 Gr. B - Fu: 70 ksi</option>
+                        <option value="65">A529 Gr. 50 - Fu: 65 ksi</option>
+                        <option value="70">A529 Gr. 55 - Fu: 70 ksi</option>
+                        <option value="58">A709 - Fu: 58 ksi</option>
+                        <option value="58">A1043 - Fu: 58 ksi</option>
+                        <option value="65">A1043 - Fu: 65 ksi</option>
+                        <option value="65">A1085 Gr. A - Fu: 65 ksi</option>
+                        <option value="60">A572 Gr. 42 - Fu: 60 ksi</option>
+                        <option value="65">A572 Gr. 50 - Fu: 65 ksi</option>
+                        <option value="70">A572 Gr. 55 - Fu: 70 ksi</option>
+                        <option value="75">A572 Gr. 60 - Fu: 75 ksi</option>
+                        <option value="80">A572 Gr. 65 - Fu: 80 ksi</option>
+                        <option value="70">A618 Gr. I - Fu: 70 ksi</option>
+                        <option value="70">A618 Gr. II - Fu: 70 ksi</option>
+                        <option value="65">A618 Gr. III - Fu: 65 ksi</option>
+                        <option value="65">A709 50 - Fu: 65 ksi</option>
+                        <option value="65">A709 50S - Fu: 65 ksi</option>
+                        <option value="70">A709 50W - Fu: 70 ksi</option>
+                        <option value="65">A913 50 - Fu: 65 ksi</option>
+                        <option value="75">A913 60 - Fu: 75 ksi</option>
+                        <option value="80">A913 65 - Fu: 80 ksi</option>
+                        <option value="90">A913 70 - Fu: 90 ksi</option>
+                        <option value="65">A992 - Fu: 65 ksi</option>
+                        <option value="60">A1065 Gr. 50 - Fu: 60 ksi</option>
+                        <option value="70">A588 - Fu: 70 ksi</option>
+                        <option value="70">A847 - Fu: 70 ksi</option>
+                        <option value="70">A1065 Gr. 50W - Fu: 70 ksi</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="deadLoad">Dead Load (kips)</label>
+                    <input type="number" id="deadLoad" placeholder="e.g., 10" step="0.1" min="0">
+                </div>
+                
+                <div class="form-group">
+                    <label for="liveLoad">Live Load (kips)</label>
+                    <input type="number" id="liveLoad" placeholder="e.g., 15" step="0.1" min="0">
+                </div>
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="btn-group">
+            <button id="calculateBtn" class="btn-primary">Calculate Design</button>
+            <button id="printBtn" class="btn-outline" style="display: none;">🖨 Print / Save to PDF</button>
+        </div>
+
+        <!-- Results Panel -->
+        <div class="panel" id="resultsPanel" style="display:none;">
+            <div id="output" class="results-box"></div>
+        </div>
+    </div>
+
+    <script src="../../js/calculations/design/tension-rods-design.js"></script>
+</body>
+</html>

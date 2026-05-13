@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Axial Tension Analysis | Steel Design App</title>
+    <link rel="stylesheet" href="../../css/styles.css">
+</head>
+<body>
+
+    <a href="../../index.html" class="home-redirect">HOME</a>
+
+    <main class="analysis-container">
+        <header class="page-title">
+            <h1>Axial Tension Analysis</h1>
+            
+        </header>
+
+        <section class="steps-wrapper">
+            <div class="step-column">
+                <div class="input-section">
+                    <h3>Step 1: Design Method & Length</h3>
+                    <div class="inner-controls">
+                        <div class="control-group">
+                            <label>Design Method</label>
+                            <select id="designMethod">
+                                <option value="LRFD">LRFD (φPn)</option>
+                                <option value="ASD">ASD (Pn/Ω)</option>
+                            </select>
+                        </div>
+                        <div class="control-group">
+                            <label>Member Length (ft)</label>
+                            <input type="number" id="memberLength" value="10" step="0.5">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="input-section" style="margin-top: 20px;">
+                    <h3>Step 2: Steel Shape Selection</h3>
+                    <div class="control-group">
+                        <label>Shape Category</label>
+                        <select id="shapeGroup">
+                            <option value="">-- Select Type --</option>
+                            <option value="W">W (Wide Flange)</option>
+                            <option value="M">M Shape</option>
+                            <option value="S">S Shape</option>
+                            <option value="HP">HP Shape</option>
+                            <option value="C">C (Channel)</option>
+                            <option value="MC">MC Channel</option>
+                            <option value="L">Angle</option>
+                            <option value="HSS_RECT">HSS Rectangular</option>
+                            <option value="HSS_SQU">HSS Square</option>
+                            <option value="HSS_RND">HSS Round</option>
+                            <option value="PIPE">Pipe</option>
+                        </select>
+                    </div>
+                    <div class="inner-controls">
+                        <div class="control-group">
+                            <label>Depth</label>
+                            <select id="depth" disabled><option>Select</option></select>
+                        </div>
+                        <div class="control-group">
+                            <label>Specific Section</label>
+                            <select id="memberSelect" disabled><option>Select</option></select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="step-column">
+                <div class="input-section">
+                    <h3>Step 3: Material & Connection</h3>
+                    <div class="control-group">
+                        <label>Steel Grade</label>
+                        <select id="steelGrade">
+                            <option value="50,65" selected>A992 – Fy: 50 ksi</option>
+                            <option value="36,58">A36 – Fy: 36 ksi</option>
+                            <option value="35,60">A53 Gr. B – Fy: 35 ksi</option>
+                            <option value="42,58">A500 Gr. B – Fy: 42 ksi</option>
+                            <option value="46,58">A500 Gr. B – Fy: 46 ksi</option>
+                            <option value="46,62">A500 Gr. C – Fy: 46 ksi</option>
+                            <option value="50,62">A500 Gr. C – Fy: 50 ksi</option>
+                            <option value="36,58">A501 Gr. A – Fy: 36 ksi</option>
+                            <option value="50,70">A501 Gr. B – Fy: 50 ksi</option>
+                            <option value="50,65">A529 Gr. 50 – Fy: 50 ksi</option>
+                            <option value="55,70">A529 Gr. 55 – Fy: 55 ksi</option>
+                            <option value="36,58">A709 – Fy: 36 ksi</option>
+                            <option value="36,58">A1043 – Fy: 36 ksi</option>
+                            <option value="52,65">A1043 – Fy: 52 ksi</option>
+                            <option value="50,65">A1043 – Fy: 50 ksi</option>
+                            <option value="65,80">A1043 – Fy: 65 ksi</option>
+                        </select>
+                    </div>
+                    
+                    <div class="inner-controls">
+                        <div class="control-group">
+                            <label>U value</label>
+                            <input type="number" id="uValue" step="0.01" value="0.85">
+                        </div>
+                        <div class="control-group">
+                            <label>Bolt Diam (in)</label>
+                            <input type="number" id="boltDiam" step="0.125" value="0.75">
+                        </div>
+                        <div class="control-group">
+                            <label>Hole Inc (in)</label>
+                            <input type="number" id="holeType" step="0.0625" value="0.125">
+                        </div>
+                        <div class="control-group">
+                            <label>Rows (Across)</label>
+                            <input type="number" id="boltRows" value="2">
+                        </div>
+                    </div>
+
+                    <div class="control-group" style="margin-top: 15px;">
+                        <label>Connection Pattern</label>
+                        <select id="staggerToggle">
+                            <option value="none">Non-Staggered (Straight)</option>
+                            <option value="staggered">Staggered Path</option>
+                        </select>
+                    </div>
+
+                    <div id="staggerInputs" class="nested-controls" style="display:none;">
+                        <div class="inner-controls">
+                            <div class="control-group">
+                                <label>Pitch (s)</label>
+                                <input type="number" id="pitch_s" value="0" step="0.125">
+                            </div>
+                            <div class="control-group">
+                                <label>Gage (g)</label>
+                                <input type="number" id="gage_g" value="0" step="0.125">
+                            </div>
+                        </div>
+                        <div class="control-group">
+                            <label>Diagonal Segments</label>
+                            <input type="number" id="numDiagonals" value="1">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="step-column">
+                <div class="input-section">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="includeBlockShear"> Include Block Shear?
+                    </label>
+                    <div id="blockShearInputs" class="nested-controls" style="display:none;">
+                        <div class="control-group"><label>Length Shear (in)</label><input type="number" id="L_shear" value="0"></div>
+                        <div class="control-group"><label>Holes in Shear</label><input type="number" id="n_shear" value="0"></div>
+                        <div class="control-group"><label>Length Tension (in)</label><input type="number" id="L_tension" value="0"></div>
+                        <div class="control-group"><label>Holes in Tension</label><input type="number" id="n_tension" value="0"></div>
+                        <div class="control-group"><label>Ubs</label><input type="number" id="Ubs" value="1.0"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="action-area">
+            <button id="calcBtn" class="primary-btn">Analyze Capacity</button>
+        </div>
+
+        <section id="resultsArea" class="results-panel">
+            <header class="results-header">
+                <h4>ANALYSIS RESULTS</h4>
+            </header>
+            <div id="output" class="output-display">Select a member to calculate capacity...</div>
+            <div class="button-group-center">
+                <button id="printBtn" class="primary-btn secondary-style" style="display:none;">Print Analysis Report</button>
+            </div>
+        </section>
+    </main>
+
+    <script src="../../js/calculations/analysis/axial-tension-analysis.js"></script>
+</body>
+</html>

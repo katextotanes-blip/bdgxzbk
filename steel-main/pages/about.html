@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>System Information | Steel Design App</title>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* Formal Color Palette */
+            --bg-pure: #000000;
+            --surface: #0a0a0a;
+            --border-primary: #333333;
+            --border-secondary: #1a1a1a;
+            --text-main: #e0e0e0;
+            --text-muted: #888888;
+            --accent: #ffffff; /* Neutral Formalism */
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            background-color: var(--bg-pure);
+            background-image: 
+                linear-gradient(to right, #0f0f0f 1px, transparent 1px),
+                linear-gradient(to bottom, #0f0f0f 1px, transparent 1px);
+            background-size: 40px 40px; /* Subtle Engineering Grid */
+            color: var(--text-main);
+            font-family: 'Inter', sans-serif;
+            line-height: 1.6;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            padding: 80px 20px;
+        }
+
+        /* --- NAVIGATION --- */
+        .back-nav {
+            width: 100%;
+            max-width: 1000px;
+            margin-bottom: 40px;
+        }
+
+        .back-btn {
+            text-decoration: none;
+            color: var(--text-main);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            padding: 8px 16px;
+            border: 1px solid var(--border-primary);
+            transition: all 0.2s ease;
+        }
+
+        .back-btn:hover {
+            background: var(--text-main);
+            color: var(--bg-pure);
+        }
+
+        /* --- MAIN CONTAINER --- */
+        .container {
+            max-width: 1000px;
+            width: 100%;
+            background: var(--surface);
+            border: 1px solid var(--border-primary);
+            padding: 60px;
+            position: relative;
+        }
+
+        header {
+            text-align: left;
+            border-bottom: 2px solid var(--accent);
+            padding-bottom: 20px;
+            margin-bottom: 60px;
+        }
+
+        h1 {
+            font-family: 'Inter', sans-serif;
+            font-weight: 600;
+            font-size: 2.2rem;
+            letter-spacing: -0.5px;
+            margin-bottom: 5px;
+        }
+
+        .subtitle {
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--text-muted);
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        /* --- CONTENT SECTIONS --- */
+        .section-header {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            margin-bottom: 20px;
+            border-bottom: 1px solid var(--border-secondary);
+            padding-bottom: 10px;
+        }
+
+        .formal-paragraph {
+            text-align: justify;
+            margin-bottom: 25px;
+            font-size: 0.95rem;
+            color: var(--text-main);
+            max-width: 800px;
+        }
+
+        .formal-paragraph strong {
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        /* --- GRID LAYOUT --- */
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+            margin-top: 40px;
+        }
+
+        /* --- SCOPE LIST --- */
+        .scope-list {
+            list-style: none;
+        }
+
+        .scope-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px dashed var(--border-secondary);
+            font-size: 0.85rem;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .scope-label { color: var(--text-muted); }
+
+        /* --- DEVELOPER DIRECTORY --- */
+        .dev-list {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .dev-card {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            padding: 15px;
+            border: 1px solid var(--border-secondary);
+        }
+
+        .dev-photo {
+            width: 50px;
+            height: 50px;
+            object-fit: cover;
+            border-radius: 0; /* Squared for formality */
+            /* Removed filter: grayscale(100%); to keep color */
+            border: 1px solid var(--border-primary);
+        }
+
+        .dev-name {
+            display: block;
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: var(--accent);
+            margin-bottom: 2px;
+        }
+
+        .dev-info {
+            display: block;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        /* --- FOOTER STANDARDS --- */
+        .basis-bar {
+            margin-top: 60px;
+            padding-top: 30px;
+            border-top: 1px solid var(--border-primary);
+            display: flex;
+            justify-content: space-between;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.7rem;
+            color: var(--text-muted);
+        }
+
+        footer {
+            margin-top: 40px;
+            text-align: center;
+        }
+
+        .disclaimer {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            max-width: 600px;
+            margin: 0 auto;
+            border: 1px solid var(--border-secondary);
+            padding: 15px;
+        }
+
+        .copyright {
+            margin-top: 20px;
+            font-size: 0.65rem;
+            color: #444;
+            letter-spacing: 1px;
+        }
+
+        /* Mobile Adjustments */
+        @media (max-width: 768px) {
+            .info-grid { grid-template-columns: 1fr; gap: 40px; }
+            .container { padding: 30px; }
+            .basis-bar { flex-direction: column; gap: 10px; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="back-nav">
+        <a href="../index.html" class="back-btn">HOME</a>
+    </nav>
+
+    <div class="container">
+        <header>
+            <h1>System Information</h1>
+            
+        </header>
+
+        <section>
+            <h2 class="section-header">About The Program</h2>
+            <p class="formal-paragraph">
+                The program is designed to serve as a verification tool for structural steel design. By automating complex iterative processes, this program reduces the reliance on manual calculations, allowing for a more streamlined approach to design and analysis.
+            </p>
+            <p class="formal-paragraph">
+                This project was developed under the vision and guidance of Engr. Alvin Belarmino Luzong, who emphasizes the integration of computational tools in engineering education. The core philosophy is to prepare future engineers for the demands of the modern industry where manual calculation serves as the foundational knowledge, but software proficiency ensures the speed and accuracy required in large-scale professional practice. 
+            </p>
+        </section>
+
+        <div class="info-grid">
+            <section>
+                <h2 class="section-header">Functional Scope</h2>
+                <div class="scope-list">
+                    <div class="scope-item">
+                        <span class="scope-label">LESSON 04</span>
+                        <span>Axial Tension</span>
+                    </div>
+                    <div class="scope-item">
+                        <span class="scope-label">LESSON 05</span>
+                        <span>Axial Compression</span>
+                    </div>
+                    <div class="scope-item">
+                        <span class="scope-label">LESSON 06</span>
+                        <span>Bending Members</span>
+                    </div>
+                    <div class="scope-item">
+                        <span class="scope-label">LESSON 07</span>
+                        <span>Shear Strength</span>
+                    </div>
+                </div>
+            </section>
+
+            <section>
+                <h2 class="section-header">Lead Developers</h2>
+                <div class="dev-list">
+                    <div class="dev-card">
+                        <img src="../pic reference/bausa.png" alt="Bausa" class="dev-photo">
+                        <div>
+                            <span class="dev-name">ERNEST JOSEPH B. BAUSA</span>
+                            <span class="dev-info">BS Civil Engineering | Block B</span>
+                            <span class="dev-info">ejbb2023-1191-10308@bicol-u.edu.ph</span>
+                        </div>
+                    </div>
+                    <div class="dev-card">
+                        <img src="../pic reference/moises.png" alt="Moises" class="dev-photo">
+                        <div>
+                            <span class="dev-name">PAUL VINCENT B. MOISES</span>
+                            <span class="dev-info">BS Civil Engineering | Block B</span>
+                            <span class="dev-info">pvbm2023-9389-66627@bicol-u.edu.ph</span>
+                        </div>
+                    </div>
+                    <div class="dev-card">
+                        <img src="../pic reference/totanes.png" alt="Totanes" class="dev-photo">
+                        <div>
+                            <span class="dev-name">KATE ANN RAPHAELE A. TOTAÑES</span>
+                            <span class="dev-info">BS Civil Engineering | Block C</span>
+                            <span class="dev-info">karat2023-6773-44553@bicol-u.edu.ph</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <div class="basis-bar">
+            <span>REGULATORY STANDARDS: NSCP 2015 / AISC 15th ED.</span>
+            <span>DATA SOURCE: AISC v16.0 INTEGRATED</span>
+        </div>
+
+        <footer>
+            <div class="disclaimer">
+                <strong>DISCLAIMER:</strong> This software is intended for educational purposes only. All final structural designs must be verified and sealed by a licensed Professional Engineer. 
+            </div>
+            <p class="copyright">© 2026 STEEL DESIGN PROGRAM. ALL RIGHTS RESERVED.</p>
+        </footer>
+    </div>
+
+</body>
+</html>

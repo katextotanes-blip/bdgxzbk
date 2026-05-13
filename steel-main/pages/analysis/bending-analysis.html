@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analysis of Bending | Steel Design App</title>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+    <link rel="stylesheet" href="../../css/styles.css">
+
+    <style>
+    /* --- 1. SCREEN STYLES (Keep exactly as you had them) --- */
+    .panel { background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 12px; padding: 2rem; margin-bottom: 2rem; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); backdrop-filter: blur(10px); }
+    .panel h2 { color: #60a5fa; font-size: 1.2rem; margin-bottom: 1.5rem; border-bottom: 1px solid rgba(96, 165, 250, 0.2); padding-bottom: 0.5rem; }
+    .input-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem; align-items: end; }
+    .form-group { display: flex; flex-direction: column; gap: 0.5rem; }
+    label { font-size: 0.85rem; color: #94a3b8; font-weight: 600; text-transform: uppercase; }
+    select, input { background: rgba(0, 0, 0, 0.5); border: 1px solid rgba(255, 255, 255, 0.2); color: #fff; padding: 0.75rem; border-radius: 6px; font-size: 1rem; outline: none; transition: 0.3s; }
+    
+    .geometry-layout { display: grid; grid-template-columns: 1fr 380px; gap: 2rem; background: rgba(255, 255, 255, 0.02); border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.05); padding: 1.5rem; }
+    .canvas-container { background: #0f172a; border-radius: 12px; border: 1px solid #334155; display: flex; justify-content: center; align-items: center; padding: 1rem; position: relative; }
+    
+    .btn { background: #60a5fa; color: #0f172a; border: none; padding: 0.75rem 1.5rem; font-weight: bold; border-radius: 6px; cursor: pointer; transition: 0.3s; text-transform: uppercase; letter-spacing: 1px; }
+    .btn-outline { background: transparent; color: #60a5fa; border: 1px solid #60a5fa; padding: 0.5rem 1rem; border-radius: 6px; cursor: pointer; }
+
+    .props-table { width: 100%; border-collapse: collapse; }
+    .props-table th, .props-table td { padding: 0.75rem 0.5rem; border-bottom: 1px solid rgba(255, 255, 255, 0.1); text-align: left; font-size: 0.95rem; }
+    .props-table th { color: #94a3b8; font-weight: normal; width: 55%; }
+    .props-table td { font-weight: 600; color: #60a5fa; width: 45%; font-family: 'JetBrains Mono', monospace; }
+
+    .results-container { display: none; }
+    .highlight-card { border: 2px solid rgba(96, 165, 250, 0.5); position: relative; overflow: hidden; }
+    .classification-box { background: rgba(0, 0, 0, 0.3); border: 1px solid rgba(96, 165, 250, 0.3); padding: 1.5rem; border-radius: 12px; margin-bottom: 1.5rem; font-family: 'JetBrains Mono', monospace; }
+    .results-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-top: 2rem; }
+    .result-box { padding: 1.8rem; border-radius: 16px; background: rgba(15, 23, 42, 0.6); border-left: 8px solid; backdrop-filter: blur(8px); }
+    .result-box h3 { font-size: 2.2rem; color: #fff; margin-top: 0.5rem; font-family: 'JetBrains Mono', monospace; }
+
+    /* --- 2. THE FIX: SYMMETRICAL PRINT & PDF ORGANIZATION --- */
+    @media print {
+        @page { size: letter portrait; margin: 0.4in; }
+        
+        /* 1. Global Print Resets */
+        body { background: white !important; color: black !important; font-size: 10pt; }
+        .dashboard-container { width: 100% !important; max-width: 100% !important; margin: 0 !important; padding: 0 !important; }
+        
+        /* 2. Hide Non-Essential Elements */
+        .home-redirect, .btn, .btn-outline, #compute-btn, .no-print, .hamburger, #menu-toggle, #shape-select, #grade-select { 
+            display: none !important; 
+        }
+
+        /* 3. Formal Headers */
+        .app-header h1 { 
+            font-size: 22pt !important; 
+            color: black !important; 
+            text-align: center; 
+            border-bottom: 2px solid black; 
+            margin-bottom: 20pt;
+            padding-bottom: 10pt;
+        }
+
+        /* 4. Symmetrical Panels */
+        .panel { 
+            display: block !important; 
+            background: white !important; 
+            border: 1px solid #000 !important; 
+            box-shadow: none !important; 
+            padding: 15pt !important; 
+            margin-bottom: 15pt !important;
+            page-break-inside: avoid;
+        }
+
+        .panel h3 { 
+            font-size: 12pt !important; 
+            color: black !important; 
+            border-bottom: 1px solid #000; 
+            margin-bottom: 10pt; 
+            text-transform: uppercase;
+        }
+
+        /* 5. Geometry Symmetry (Two Columns) */
+        .geometry-layout { 
+            display: flex !important; 
+            justify-content: space-between !important; 
+            align-items: flex-start !important;
+            background: transparent !important; 
+            border: none !important;
+            gap: 20pt;
+        }
+
+        .geo-inputs-wrapper { flex: 1; }
+        .canvas-container { 
+            flex: 0 0 200pt; 
+            background: #f9f9f9 !important; 
+            border: 1px solid #ccc !important; 
+            height: 200pt !important;
+        }
+        svg path { stroke: black !important; fill: #eee !important; }
+
+        /* 6. Organized Results Table/Grid */
+        .results-grid { 
+            display: flex !important; 
+            gap: 15pt !important; 
+        }
+
+        .result-box { 
+            flex: 1;
+            background: #f9f9f9 !important; 
+            border: 1px solid #000 !important; 
+            border-left: 10pt solid black !important;
+            color: black !important;
+            padding: 12pt !important;
+        }
+
+        .result-box h3 { color: black !important; font-size: 18pt !important; text-shadow: none !important; }
+        .result-box span { color: #444 !important; font-size: 9pt !important; }
+
+        .classification-box { 
+            background: #eee !important; 
+            border: 1px solid black !important; 
+            color: black !important; 
+            font-size: 10pt !important;
+        }
+
+        /* 7. Static Data Display */
+        .props-table th { color: #333 !important; border-bottom: 1px solid #999 !important; }
+        .props-table td { color: black !important; border-bottom: 1px solid #999 !important; }
+    }
+</style>
+</head>
+
+<body>
+    <a href="../../index.html" class="home-redirect">HOME</a>
+
+    <div class="dashboard-container">
+        <header class="app-header">
+            <h1>BENDING ANALYSIS</h1>
+            
+        </header>
+
+        <div class="panel">
+            <h3>STEEL GRADE & SHAPE INPUTS</h3>
+            <div class="input-grid">
+                <div class="form-group">
+                    <label>Select W-Shape</label>
+                    <select id="shape-select"><option value="">Loading Database...</option></select>
+                </div>
+                <div class="form-group">
+                    <label>Steel Type (ASTM GRADES)</label>
+                    <select id="grade-select">
+                        <option value="50">A992 (Fy = 50 ksi)</option>
+                        <option value="36">A36 (Fy = 36 ksi)</option>
+                        <option value="custom">Custom Yield Strength...</option>
+                    </select>
+                </div>
+                <div class="form-group" id="custom-fy-group" style="display: none;">
+                    <label>Custom Fy (ksi)</label>
+                    <input type="number" id="fy-input" value="50" step="1" min="1">
+                </div>
+                <div class="form-group">
+                    <button id="compute-btn" class="btn">Compute Capacity</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="panel">
+            <h3>SECTION PROPERTIES</h3>
+            <div class="geometry-layout">
+                <div class="geo-inputs-wrapper">
+                    <table class="props-table">
+                        <tr><th>Area (A)</th><td id="val-A">-- in²</td></tr>
+                        <tr><th>Depth (d)</th><td id="val-d">-- in</td></tr>
+                        <tr><th>Flange Width (bf)</th><td id="val-bf">-- in</td></tr>
+                        <tr><th>Flange Thick. (tf)</th><td id="val-tf">-- in</td></tr>
+                        <tr><th>Web Thick. (tw)</th><td id="val-tw">-- in</td></tr>
+                        <tr><th>Plastic Modulus (Zx)</th><td id="val-Zx">-- in³</td></tr>
+                    </table>
+                </div>
+
+                <div class="canvas-container">
+                    <svg viewBox="0 0 200 200" width="100%" style="max-width: 250px; filter: drop-shadow(0 0 10px rgba(56, 189, 248, 0.4));">
+                        <path d="M 20,20 L 180,20 L 180,40 L 110,40 L 110,160 L 180,160 L 180,180 L 20,180 L 20,160 L 90,160 L 90,40 L 20,40 Z" fill="rgba(30, 41, 59, 0.8)" stroke="#60a5fa" stroke-width="3"/>
+                        <text x="100" y="12" fill="#94a3b8" font-size="14" text-anchor="middle" font-family="sans-serif">bf</text>
+                        <text x="5" y="105" fill="#94a3b8" font-size="14" font-family="sans-serif">d</text>
+                        <text x="125" y="105" fill="#94a3b8" font-size="14" font-family="sans-serif">tw</text>
+                        <text x="150" y="55" fill="#94a3b8" font-size="14" font-family="sans-serif">tf</text>
+                    </svg>
+                </div>
+            </div>
+        </div>
+
+        <section class="panel highlight-card results-container" id="results-card">
+            <h3>ANALYSIS RESULTS</h3>
+            <div id="results-output">
+                </div>
+            
+            <div style="margin-top: 2rem; text-align: center;" class="no-print">
+                <button class="btn btn-outline" onclick="window.print()">🖨 Print / Save to PDF</button>
+            </div>
+        </section>
+    </div>
+
+    <script src="../../js/calculations/analysis/bending-analysis.js"></script>
+    
+    <script>
+        // Trigger visibility exactly as required by the functionality
+        const computeBtn = document.getElementById('compute-btn');
+        const resultsCard = document.getElementById('results-card');
+
+        computeBtn.addEventListener('click', function() {
+            // Your JS logic runs; we simply ensure the container is shown
+            resultsCard.style.display = 'block';
+        });
+    </script>
+</body>
+
+</html>

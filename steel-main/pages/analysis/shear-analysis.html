@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analysis of Shear | Steel Design App</title>
+
+    <link rel="stylesheet" href="../../css/styles.css">
+
+    <style>
+        .panel { background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 12px; padding: 2rem; margin-bottom: 2rem; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); backdrop-filter: blur(10px); }
+        .panel h2 { color: #60a5fa; font-size: 1.2rem; margin-bottom: 1.5rem; border-bottom: 1px solid rgba(96, 165, 250, 0.2); padding-bottom: 0.5rem; }
+        .input-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem; }
+        .form-group { display: flex; flex-direction: column; gap: 0.5rem; }
+        label { font-size: 0.85rem; color: #94a3b8; font-weight: 600; text-transform: uppercase; }
+        select, input { background: rgba(0, 0, 0, 0.5); border: 1px solid rgba(255, 255, 255, 0.2); color: #fff; padding: 0.75rem; border-radius: 6px; font-size: 1rem; outline: none; transition: 0.3s; }
+        select:focus, input:focus { border-color: #60a5fa; box-shadow: 0 0 8px rgba(96, 165, 250, 0.3); }
+
+        .geometry-layout { display: grid; grid-template-columns: 1fr 380px; gap: 2rem; background: rgba(255, 255, 255, 0.02); border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.05); padding: 1.5rem; }
+        .geo-inputs-wrapper { display: flex; flex-direction: column; justify-content: center; }
+        
+        .canvas-container { background: #0f172a; border-radius: 12px; border: 1px solid #334155; display: flex; justify-content: center; align-items: center; padding: 1rem; position: relative; }
+        
+        .btn { background: #60a5fa; color: #0f172a; border: none; padding: 0.75rem 1.5rem; font-weight: bold; border-radius: 6px; cursor: pointer; transition: 0.3s; text-transform: uppercase; letter-spacing: 1px; }
+        .btn:hover { background: #3b82f6; transform: translateY(-2px); }
+        .btn-outline { background: transparent; color: #60a5fa; border: 1px solid #60a5fa; padding: 0.5rem 1rem; }
+        .btn-outline:hover { background: rgba(96, 165, 250, 0.1); }
+
+        .report-table { width: 100%; border-collapse: collapse; margin-bottom: 1.5rem; }
+        .report-table th, .report-table td { padding: 0.75rem 0.5rem; border-bottom: 1px solid rgba(255, 255, 255, 0.1); text-align: left; font-size: 0.95rem; }
+        .report-table th { color: #94a3b8; font-weight: normal; width: 55%; }
+        .report-table td { font-weight: 600; color: #60a5fa; width: 45%; font-family: 'JetBrains Mono', monospace; }
+
+        .results-box { background: transparent; padding: 0; color: #f8fafc; }
+        .report-header { text-align: center; margin-bottom: 2.5rem; border-bottom: 2px solid #334155; padding-bottom: 1.5rem; }
+        .report-header h3 { font-size: 1.8rem; letter-spacing: 2px; margin-bottom: 0.5rem; color: #ffffff; text-transform: uppercase; }
+        .report-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: start; margin-bottom: 2rem; }
+        h4.table-title { margin-bottom: 1rem; font-size: 1.05rem; color: #60a5fa; text-transform: uppercase; letter-spacing: 1px; border-bottom: 1px dashed rgba(96, 165, 250, 0.3); padding-bottom: 5px; }
+        
+        .capacity-val { text-align: center; font-size: 1.8rem !important; font-weight: 800 !important; color: #60a5fa !important; padding-top: 0.5rem; text-shadow: 0 0 15px rgba(96, 165, 250, 0.4); }
+
+        @media print {
+            @page { size: letter portrait; margin: 0.5in; }
+            body { background: white; color: black; }
+            .home-redirect, .btn, .btn-outline, .panel:not(#resultsPanel), .app-header { display: none !important; }
+            #resultsPanel { display: block !important; border: none; box-shadow: none; background: transparent; }
+            .report-table th, .report-table td { border-bottom: 1px solid #000; color: black; }
+            .report-header h3 { color: black; border-bottom: 2px solid #000; }
+        }
+    </style>
+</head>
+
+<body>
+    <a href="../../index.html" class="home-redirect">HOME</a>
+
+    <div class="dashboard-container">
+        <header class="app-header">
+            <h1>SHEAR ANALYSIS</h1>
+            
+        </header>
+
+        <div class="panel">
+            <h3>STEEL GRADE AND SHAPE INPUTS</h3>
+            <div class="input-grid">
+                <div class="form-group">
+                    <label>Steel Type (ASTM Grades)</label>
+                    <select id="gradeSelect">
+                        </select>
+                </div>
+                <div class="form-group">
+                    <label>W-Shape Depth</label>
+                    <select id="depthSelect">
+                        <option value="">- Select Depth -</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>W-Shape Weight</label>
+                    <select id="weightSelect" disabled>
+                        <option value="">- Select Weight -</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div class="panel">
+            <h3>SECTION PROPERTIES</h3>
+            <div class="geometry-layout">
+                <div class="geo-inputs-wrapper">
+                    <table class="report-table">
+                        <tr><th>Selected Shape</th><td id="val-shape">--</td></tr>
+                        <tr><th>Depth (d)</th><td id="val-d">-- in</td></tr>
+                        <tr><th>Flange Width (bf)</th><td id="val-bf">-- in</td></tr>
+                        <tr><th>Web Thick. (tw)</th><td id="val-tw">-- in</td></tr>
+                        <tr><th>Flange Thick. (tf)</th><td id="val-tf">-- in</td></tr>
+                        <tr><th>Web Area (Aw)</th><td id="val-aw">-- in²</td></tr>
+                    </table>
+                </div>
+
+                <div class="canvas-container">
+                    <svg viewBox="0 0 200 200" width="100%" style="max-width: 250px; filter: drop-shadow(0 0 10px rgba(56, 189, 248, 0.4));">
+                        <path d="M 20,20 L 180,20 L 180,40 L 110,40 L 110,160 L 180,160 L 180,180 L 20,180 L 20,160 L 90,160 L 90,40 L 20,40 Z" fill="rgba(30, 41, 59, 0.8)" stroke="#60a5fa" stroke-width="3"/>
+                        <text id="svg-bf" x="100" y="12" fill="#94a3b8" font-size="14" text-anchor="middle" font-family="sans-serif">bf</text>
+                        <text id="svg-d" x="5" y="105" fill="#94a3b8" font-size="14" font-family="sans-serif">d</text>
+                        <text id="svg-tw" x="125" y="105" fill="#94a3b8" font-size="14" font-family="sans-serif">tw</text>
+                        <text id="svg-tf" x="150" y="55" fill="#94a3b8" font-size="14" font-family="sans-serif">tf</text>
+                    </svg>
+                </div>
+            </div>
+        </div>
+
+        <div style="display: flex; gap: 1rem; margin-bottom: 2rem;">
+            <button class="btn" id="compute-btn">Compute Capacity</button>
+            <button class="btn btn-outline" id="printBtn" onclick="window.print()">🖨 Print / Save to PDF</button>
+        </div>
+
+        <div class="panel" id="results-card" style="display:none;">
+            <div id="printableReport" class="results-box">
+                <div class="report-header">
+                    <h3>ANALYSIS RESULTS</h3>
+                    <p style="color: #94a3b8; font-size: 0.9rem; margin-top: 5px;">AISC 360 Chapter G - Shear Strength</p>
+                </div>
+
+                <div class="report-grid">
+                    <div>
+                        <h4 class="table-title">Calculated Strength</h4>
+                        <table class="report-table">
+                            <tr>
+                                <th>Nominal Strength (Vn)</th>
+                                <td><span id="out-vn">0.00</span> kips</td>
+                            </tr>
+                            <tr>
+                                <th>Web Coefficient (Cv)</th>
+                                <td><span id="out-cv">0.000</span></td>
+                            </tr>
+                        </table>
+                    </div>
+                    <div>
+                        <h4 class="table-title">Design Capacities</h4>
+                        <table class="report-table">
+                            <tr>
+                                <th style="text-align: center;">LRFD Capacity (φvVn)</th>
+                                <th style="text-align: center;">ASD Capacity (Vn/Ωv)</th>
+                            </tr>
+                            <tr>
+                                <td class="capacity-val" id="out-lrfd">0.00 k</td>
+                                <td class="capacity-val" id="out-asd">0.00 k</td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="../../js/calculations/analysis/shear-analysis.js"></script>
+    
+    <script>
+        // Internal logic to handle the visibility of the results panel 
+        // while maintaining your original JS event listeners.
+        const computeBtn = document.getElementById('compute-btn');
+        const resultsPanel = document.getElementById('results-card');
+
+        computeBtn.addEventListener('click', function() {
+            // Your external script runs its logic here
+            // We just ensure the container becomes visible
+            resultsPanel.style.display = 'block';
+        });
+    </script>
+</body>
+
+</html>
